@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Git Source Control with Git Extensions & CLI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f7f7fa;
+      --fg: #212121;
+      --accent: #005a9e;
+      --accent-soft: #e2edf7;
+      --border: #d0d0dd;
+      --code-bg: #272822;
+      --code-fg: #f8f8f2;
+      --mono: "SF Mono", "Consolas", "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+
+    nav a {
+      margin-left: 0.75rem;
+      font-size: 0.9rem;
+      text-decoration: none;
+      color: #555;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    h1, h2, h3, h4 {
+      color: #111827;
+      margin-top: 2.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-top: 1rem;
+    }
+
+    h2 {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+    }
+
+    p {
+      margin: 0.3rem 0 0.7rem;
+    }
+
+    .hero {
+      margin-top: 0.75rem;
+      padding: 1.25rem 1.5rem;
+      border-radius: 0.75rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    .hero p {
+      margin: 0.25rem 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr);
+      gap: 1.5rem;
+      margin-top: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .two-col {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .panel {
+      background: #ffffff;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .panel h3 {
+      margin-top: 0.25rem;
+    }
+
+    ul, ol {
+      margin-top: 0.25rem;
+      margin-bottom: 0.85rem;
+      padding-left: 1.3rem;
+    }
+
+    li {
+      margin: 0.15rem 0;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.9em;
+      background: #f1f1f5;
+      padding: 0.1rem 0.25rem;
+      border-radius: 0.2rem;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      margin: 0.7rem 0 1rem;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      color: inherit;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.45rem 0.5rem;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f3f4f6;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.05rem 0.4rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #4b5563;
+      background: #f9fafb;
+    }
+
+    .inline-note {
+      font-size: 0.85rem;
+      color: #4b5563;
+      border-left: 3px solid var(--accent-soft);
+      padding-left: 0.6rem;
+      margin: 0.3rem 0 0.7rem;
+    }
+
+    .toc {
+      font-size: 0.9rem;
+      columns: 2;
+      column-gap: 2rem;
+    }
+
+    @media (max-width: 800px) {
+      .toc {
+        columns: 1;
+      }
+    }
+
+    .toc a {
+      display: block;
+      text-decoration: none;
+      color: #444;
+      margin: 0.15rem 0;
+    }
+
+    .toc a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.3rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .pill-row span {
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      font-size: 0.8rem;
+      background: #ffffff;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.25rem 2rem;
+      font-size: 0.85rem;
+      color: #6b7280;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">Git Source Control · Students Guide</div>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#applications-overview">Apps</a>
+      <a href="#installations">Install</a>
+      <a href="#configurations">Config</a>
+      <a href="#intro-gitlab-extensions">GitLab / Git Ext</a>
+      <a href="#gui-cli-mapping">GUI ↔ CLI</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#cli-reference">CLI Reference</a>
+      <a href="#resources">Resources</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- High-level introduction -->
+  <section id="overview">
+    <h1>Git Source Control with Git Extensions and Git CLI</h1>
+    <div class="hero">
+      <p>
+        This site walks students through end-to-end Git setup on Windows, using
+        Git for Windows, Git Extensions, GitLab, and VS Code. It preserves the
+        structure of the original <strong>GitSrcCtrl_GUI</strong> guide while
+        adding a one-to-one mapping between Git Extensions actions and the
+        equivalent command-line operations.
+      </p>
+      <p>
+        The goal is that every click in the GUI has a matching command students
+        can run in <code>git bash</code> or a terminal, so they can learn both
+        workflows at the same time.
+      </p>
+    </div>
+
+    <!-- Table of contents mirroring your GitSrcCtrl_GUI layout -->
+    <div class="panel">
+      <h2>Table of Contents</h2>
+      <div class="toc">
+        <a href="#applications-overview">Applications Overview</a>
+        <a href="#git-terminology">Git Terminology</a>
+        <a href="#installations">Installations</a>
+        <a href="#configurations">Configurations</a>
+        <a href="#intro-gitlab-extensions">Introduction to GitLab / Git Extensions</a>
+        <a href="#general-gui-commands">General Git GUI Commands</a>
+        <a href="#gui-cli-mapping">Git Extensions → CLI Mapping</a>
+        <a href="#workflow">AEGIS / Git Flow Development Workflow</a>
+        <a href="#branch-naming">Branch Naming & Versioning</a>
+        <a href="#cli-reference">Git CLI Command Reference</a>
+        <a href="#resources">Resources & Handouts</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Applications Overview (content from GitSrcCtrl_GUI.md) -->
+  <section id="applications-overview">
+    <h2>Applications Overview</h2>
+    <p>
+      The workflow assumes the following tools are installed on Windows.
+      This mirrors the table in the <code>GitSrcCtrl_GUI.md</code> document.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Application</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Git for Windows</td>
+          <td>Core Git binaries and Git Bash terminal.</td>
+        </tr>
+        <tr>
+          <td>Git Extensions</td>
+          <td>Graphical Git user interface for managing repositories.</td>
+        </tr>
+        <tr>
+          <td>VS Code</td>
+          <td>Code editor with integrated Git tools and merge UI.</td>
+        </tr>
+        <tr>
+          <td>Git Credential Manager</td>
+          <td>Secure storage of HTTPS credentials and tokens.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- You can paste or expand the rest of the "Applications Overview" content here
+         from GitSrcCtrl_GUI.md (screenshots, additional notes, etc.). -->
+  </section>
+
+  <!-- Git Terminology (shortened from your terminology table) -->
+  <section id="git-terminology">
+    <h2>Git Terminology</h2>
+    <p>
+      A few core terms that appear throughout the guide:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Term</th>
+          <th>Category</th>
+          <th>Meaning (student-friendly)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Repository (<code>repo</code>)</td>
+          <td>Core concept</td>
+          <td>Project folder that Git tracks, including all history and branches.</td>
+        </tr>
+        <tr>
+          <td><code>.git</code> folder</td>
+          <td>Core concept</td>
+          <td>Hidden folder inside a repo; stores all Git metadata.</td>
+        </tr>
+        <tr>
+          <td>Remote</td>
+          <td>Core concept</td>
+          <td>Named URL for a server copy of the repository (for example GitLab).</td>
+        </tr>
+        <tr>
+          <td>Local</td>
+          <td>Core concept</td>
+          <td>Your copy of the repository on disk, including your branches and changes.</td>
+        </tr>
+        <tr>
+          <td>Branch</td>
+          <td>Branching</td>
+          <td>Parallel line of development; lets you experiment without breaking main.</td>
+        </tr>
+        <tr>
+          <td>Commit</td>
+          <td>History</td>
+          <td>Saved snapshot of staged changes, with a message and author.</td>
+        </tr>
+        <tr>
+          <td>Tag</td>
+          <td>Versioning</td>
+          <td>Named pointer to a specific commit, usually a release version.</td>
+        </tr>
+        <tr>
+          <td>Staged / Unstaged</td>
+          <td>State</td>
+          <td>Staged files are ready for the next commit; unstaged files are not.</td>
+        </tr>
+        <tr>
+          <td>HEAD</td>
+          <td>Pointer</td>
+          <td>The commit you are currently on; branch checkouts move HEAD.</td>
+        </tr>
+        <tr>
+          <td>Detached HEAD</td>
+          <td>State</td>
+          <td>HEAD points to a commit instead of a branch; new commits are easy to lose.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- You can paste the rest of your terminology rows here. -->
+  </section>
+
+  <!-- Installations: VS Code, Git, Git Extensions, GitLab -->
+  <section id="installations">
+    <h2>Installations</h2>
+    <p>
+      This section follows the step-by-step screenshots in <code>GitSrcCtrl_GUI.md</code>
+      for a consistent student experience.
+    </p>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3 id="install-vs-code">Install VS Code</h3>
+        <ol>
+          <li>Download the user installer from <a href="https://code.visualstudio.com" target="_blank" rel="noreferrer">code.visualstudio.com</a>.</li>
+          <li>Run the installer, accept the license, and keep the default path.</li>
+          <li>Enable options such as “Add to PATH” and “Open with Code” for convenience.</li>
+          <li>Complete the wizard and launch VS Code.</li>
+        </ol>
+        <!-- Insert your existing VS Code screenshots here. -->
+      </div>
+
+      <div class="panel">
+        <h3 id="install-git-windows">Install Git for Windows</h3>
+        <ol>
+          <li>Download from <a href="https://git-scm.com/downloads/win" target="_blank" rel="noreferrer">git-scm.com</a>.</li>
+          <li>Run the installer and keep recommended options.</li>
+          <li>Select VS Code as the default editor and set the initial branch name to <code>main</code>.</li>
+          <li>Choose “Git from the command line and also from 3rd-party software”.</li>
+          <li>Keep the defaults for HTTPS backend, line endings, terminal, and credential manager.</li>
+        </ol>
+        <!-- Insert your Git-for-Windows screenshots here. -->
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3 id="install-git-extensions">Install Git Extensions</h3>
+        <ol>
+          <li>Download the latest <code>GitExtensions-x64-*.msi</code> from <a href="https://gitextensions.github.io" target="_blank" rel="noreferrer">gitextensions.github.io</a>.</li>
+          <li>Install for all users, keeping the default installation path if possible.</li>
+          <li>Optionally disable telemetry.</li>
+          <li>When prompted, install the required .NET Desktop Runtime.</li>
+        </ol>
+      </div>
+
+      <div class="panel">
+        <h3 id="install-gitlab">Install / Create GitLab Account</h3>
+        <p>
+          On an internal GitLab instance, follow your organization’s account creation guide.
+          For public GitLab, follow the official documentation for creating an account and
+          configuring SSH or HTTPS access.
+        </p>
+        <p class="inline-note">
+          Students should store their GitLab personal access token in a safe location. It is
+          effectively a password for Git over HTTPS.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Configurations -->
+  <section id="configurations">
+    <h2>Configurations</h2>
+
+    <div class="panel" id="configure-git">
+      <h3>Configure Git (global)</h3>
+      <p>Run these once in <code>git bash</code> to set your identity and defaults:</p>
+      <pre><code>git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global color.ui auto
+git config --global credential.helper manager-core
+git config --global push.autoSetupRemote true</code></pre>
+      <p>
+        These commands match the configuration patterns recommended by the GitLab and Atlassian cheat
+        sheets: configure user name and email, enable colored output, and set up a credential helper
+        so students are not prompted for passwords on every push. :contentReference[oaicite:3]{index=3}
+      </p>
+    </div>
+
+    <div class="panel" id="configure-gitlab">
+      <h3>Configure GitLab (Personal Access Token)</h3>
+      <ol>
+        <li>In GitLab, navigate to <strong>User → Preferences → Access Tokens</strong>.</li>
+        <li>Create a token with <code>read_repository</code> and <code>write_repository</code> scopes.</li>
+        <li>Copy and store it securely; students will paste this into Git Extensions when cloning over HTTPS.</li>
+      </ol>
+    </div>
+
+    <div class="panel" id="configure-git-extensions">
+      <h3>Configure Git Extensions</h3>
+      <ol>
+        <li>Open Git Extensions.</li>
+        <li>Navigate to <strong>Tools → Settings → Git → Config</strong>.</li>
+        <li>Set <strong>User Name</strong>, <strong>Email</strong>, and <strong>USER</strong> to match the global Git config.</li>
+        <li>Apply the changes.</li>
+      </ol>
+    </div>
+
+    <div class="panel" id="configure-vscode">
+      <h3>Configure VS Code</h3>
+      <ul>
+        <li>Open the project folder directly in VS Code (<strong>File → Open Folder</strong>).</li>
+        <li>Trust the folder when prompted so Git and debugging features are enabled.</li>
+        <li>Install recommended extensions such as Git Graph and Markdown PDF.</li>
+        <li>Run the same <code>git config</code> commands in the integrated terminal, if needed.</li>
+      </ul>
+    </div>
+
+    <div class="panel" id="configure-file-explorer">
+      <h3>Configure File Explorer</h3>
+      <p>To help students understand that Git repositories are just folders with a hidden <code>.git</code> directory:</p>
+      <ul>
+        <li>Open File Explorer.</li>
+        <li>Select <strong>View → Show → Hidden items</strong>.</li>
+        <li>Students will now be able to see the <code>.git</code> folder in their repos.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Intro: GitLab and Git Extensions -->
+  <section id="intro-gitlab-extensions">
+    <h2>Introduction to GitLab and Git Extensions</h2>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Create Project Group and Repository in GitLab</h3>
+        <ol>
+          <li>Create a GitLab group for your team or course.</li>
+          <li>Within the group, create a new project with a README.</li>
+          <li>Set visibility (typically internal for company or private for class projects).</li>
+          <li>Copy the HTTPS URL for use with Git Extensions and the CLI.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>Clone, Edit, Commit, and Push with Git Extensions</h3>
+        <ol>
+          <li>
+            In Git Extensions: <strong>Clone repository</strong> →
+            paste the GitLab HTTPS URL → set a local folder → provide your PAT when prompted.
+          </li>
+          <li>Open the cloned repo in VS Code.</li>
+          <li>Use Git Extensions to commit changes and push back to GitLab.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- General Git GUI commands from your doc -->
+  <section id="general-gui-commands">
+    <h2>General Git GUI Commands (Git Extensions)</h2>
+    <p>
+      These are the core Git Extensions actions covered in the original GUI guide:
+    </p>
+
+    <ul>
+      <li>Create Local Repository</li>
+      <li>Clone Remote Repository</li>
+      <li>Pull all remote branches to local</li>
+      <li>Pull remote HEAD to current branch</li>
+      <li>Fetch all remote changes</li>
+      <li>Reset local changes to match remote</li>
+      <li>Open Local Repository</li>
+      <li>Create / Checkout Branch</li>
+      <li>Create Tag</li>
+      <li>Merge Branch</li>
+      <li>Manage Merge Conflicts</li>
+      <li>Push to Remote</li>
+      <li>Delete Branch</li>
+      <li>Diff / Compare Branches</li>
+    </ul>
+
+    <p class="inline-note">
+      The next section pairs each of these GUI actions with concrete Git CLI commands and explanations.
+    </p>
+  </section>
+
+  <!-- *** KEY SECTION: Git Extensions → CLI mapping *** -->
+  <section id="gui-cli-mapping">
+    <h2>Git Extensions Actions and Matching CLI Commands</h2>
+    <p>
+      Students should be able to say “when I click this button in Git Extensions, Git runs something
+      like this command under the hood.” The table below gives that mapping, plus a short rule of
+      thumb for when to use each command.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Git Extensions Action</th>
+          <th>Equivalent CLI Command(s)</th>
+          <th>When to Use</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Create local repository</td>
+          <td><strong>Repository → Create new repository</strong></td>
+          <td><code>git init</code></td>
+          <td>Turn an existing folder into a Git repo. Run once per project, before any commits.</td>
+        </tr>
+        <tr>
+          <td>Clone remote repository</td>
+          <td><strong>Repository → Clone</strong></td>
+          <td><code>git clone &lt;url&gt;</code></td>
+          <td>Create a local copy of a remote project (for example a new teammate joining a repo).</td>
+        </tr>
+        <tr>
+          <td>Open local repository</td>
+          <td><strong>Repository → Open</strong></td>
+          <td>
+            <code>cd path/to/repo</code><br />
+            <code>git status</code>
+          </td>
+          <td>Move into an existing repo and verify its state.</td>
+        </tr>
+        <tr>
+          <td>View current status</td>
+          <td>Status panel in Git Extensions</td>
+          <td><code>git status</code></td>
+          <td>Check which files are modified, staged, or untracked before committing or pulling.</td>
+        </tr>
+        <tr>
+          <td>Stage files</td>
+          <td>Check files in the Commit dialog</td>
+          <td>
+            <code>git add file1 file2</code><br />
+            or<br />
+            <code>git add -p</code>
+          </td>
+          <td>Select exactly which changes will be included in the next commit.</td>
+        </tr>
+        <tr>
+          <td>Commit changes</td>
+          <td>Commit dialog, enter message, click <strong>Commit</strong></td>
+          <td><code>git commit -m "Describe the change"</code></td>
+          <td>Save a snapshot of your staged changes into local history.</td>
+        </tr>
+        <tr>
+          <td>Fetch all remote changes</td>
+          <td><strong>Remote → Fetch all remotes</strong></td>
+          <td><code>git fetch --all</code></td>
+          <td>Update local knowledge of remote branches and commits without modifying your files.</td>
+        </tr>
+        <tr>
+          <td>Pull current branch from origin</td>
+          <td><strong>Commands → Pull</strong></td>
+          <td><code>git pull origin &lt;branch&gt;</code></td>
+          <td>Bring remote commits for the current branch into your working copy.</td>
+        </tr>
+        <tr>
+          <td>Pull all remote branches</td>
+          <td><strong>Remote → Fetch all branches</strong> then checkout needed branches</td>
+          <td>
+            <code>git fetch --all</code><br />
+            <code>git branch -r</code>
+          </td>
+          <td>Make sure you have all branches from origin so you can check them out locally.</td>
+        </tr>
+        <tr>
+          <td>Push current branch</td>
+          <td><strong>Commands → Push</strong></td>
+          <td><code>git push origin &lt;branch&gt;</code></td>
+          <td>Upload your local commits to the remote so others can see them.</td>
+        </tr>
+        <tr>
+          <td>Create new branch</td>
+          <td><strong>Branch → Create</strong></td>
+          <td>
+            <code>git branch feature/my-feature</code><br />
+            or<br />
+            <code>git switch -c feature/my-feature</code>
+          </td>
+          <td>Start work on a new feature or fix without modifying the main line of development.</td>
+        </tr>
+        <tr>
+          <td>Checkout / switch branch</td>
+          <td>Double-click branch in sidebar</td>
+          <td>
+            <code>git switch &lt;branch&gt;</code><br />
+            (or <code>git checkout &lt;branch&gt;</code>)
+          </td>
+          <td>Move your working directory to another line of development.</td>
+        </tr>
+        <tr>
+          <td>Delete local branch</td>
+          <td><strong>Branch → Delete</strong></td>
+          <td><code>git branch -d feature/my-feature</code></td>
+          <td>Clean up a feature branch after it has been merged.</td>
+        </tr>
+        <tr>
+          <td>Delete remote branch</td>
+          <td><strong>Branch → Delete remote branch</strong></td>
+          <td><code>git push origin --delete feature/my-feature</code></td>
+          <td>Remove a branch from the server once it is no longer needed.</td>
+        </tr>
+        <tr>
+          <td>Create annotated tag</td>
+          <td><strong>Right-click commit → Create new tag here</strong></td>
+          <td><code>git tag -a v1.2.0 -m "Release v1.2.0"</code></td>
+          <td>Mark a specific commit as a release version.</td>
+        </tr>
+        <tr>
+          <td>Push tags</td>
+          <td><strong>Remote → Push tags</strong></td>
+          <td><code>git push origin v1.2.0</code></td>
+          <td>Publish the tag so teammates and CI can use it.</td>
+        </tr>
+        <tr>
+          <td>Merge branch into current</td>
+          <td><strong>Commands → Merge branches</strong></td>
+          <td><code>git merge --no-ff feature/my-feature</code></td>
+          <td>Bring changes from one branch into another while preserving a merge commit.</td>
+        </tr>
+        <tr>
+          <td>View branch differences</td>
+          <td><strong>Commands → Compare</strong></td>
+          <td><code>git diff branchA..branchB</code></td>
+          <td>Inspect what has changed between two branches before merging.</td>
+        </tr>
+        <tr>
+          <td>View commit history graph</td>
+          <td>Git Extensions main graph view</td>
+          <td><code>git log --oneline --graph --decorate --all</code></td>
+          <td>See how branches and merges evolved over time.</td>
+        </tr>
+        <tr>
+          <td>Reset local branch to remote</td>
+          <td><strong>Commands → Reset current branch</strong></td>
+          <td><code>git reset --hard origin/&lt;branch&gt;</code></td>
+          <td>Throw away local commits and match the remote exactly (destructive; teach carefully).</td>
+        </tr>
+        <tr>
+          <td>Resolve merge conflicts</td>
+          <td>Merge in Git Extensions + resolve in VS Code</td>
+          <td>
+            <code>git status</code><br />
+            edit files in VS Code<br />
+            <code>git add &lt;file&gt;</code><br />
+            <code>git commit</code>
+          </td>
+          <td>After a merge reports conflicts, fix the code, stage the resolved files, and complete the merge commit.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Workflow and branch naming (from GitSrcCtrl + handout) -->
+  <section id="workflow">
+    <h2>AEGIS / Git Flow Development Workflow</h2>
+    <p>
+      This mirrors the Git Flow model used in the original CLI-oriented
+      <code>GitSrcCtrl</code> document and the handout, with branches
+      <code>main</code>, <code>develop</code>, <code>feature/*</code>,
+      <code>release/*</code>, <code>hotfix/*</code>, and optional
+      <code>hardware/*</code>. :contentReference[oaicite:4]{index=4} :contentReference[oaicite:5]{index=5}
+    </p>
+
+    <div class="panel">
+      <h3>Branch Roles</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Branch</th>
+            <th>Purpose</th>
+            <th>Typical Source</th>
+            <th>Merges Into</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>main</code></td>
+            <td>Stable, production-ready code; only release and hotfix branches merge here.</td>
+            <td><code>release/*</code>, <code>hotfix/*</code></td>
+            <td>Tagged and deployed.</td>
+          </tr>
+          <tr>
+            <td><code>develop</code></td>
+            <td>Integration branch for completed features.</td>
+            <td><code>main</code> (initially)</td>
+            <td><code>release/*</code></td>
+          </tr>
+          <tr>
+            <td><code>feature/&lt;name&gt;</code></td>
+            <td>Short-lived branches for individual features.</td>
+            <td><code>develop</code></td>
+            <td><code>develop</code> (merged and then deleted).</td>
+          </tr>
+          <tr>
+            <td><code>release/v&lt;version&gt;</code></td>
+            <td>Stabilization branch for a specific version.</td>
+            <td><code>develop</code></td>
+            <td><code>main</code> (tagged), then back into <code>develop</code>.</td>
+          </tr>
+          <tr>
+            <td><code>hotfix/v&lt;version&gt;</code></td>
+            <td>Emergency fix for issues in production.</td>
+            <td><code>main</code></td>
+            <td><code>main</code> and <code>develop</code>.</td>
+          </tr>
+          <tr>
+            <td><code>hardware/&lt;name&gt;</code></td>
+            <td>Hardware-specific debug / testing branches.</td>
+            <td><code>develop</code></td>
+            <td>Back into <code>develop</code> when appropriate.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel" id="branch-naming">
+      <h3>Branch Naming and Tagging Conventions</h3>
+      <div class="pill-row">
+        <span>feature/export-csv</span>
+        <span>hardware/spi-check</span>
+        <span>release/v1.2.0</span>
+        <span>hotfix/v1.2.1</span>
+        <span>Tag: v1.2.0</span>
+      </div>
+      <p>
+        Use short, descriptive names with hyphens rather than spaces. Branch names should tell
+        another engineer what the branch is for without opening any files.
+      </p>
+      <p>
+        Tags follow a semantic pattern <code>vMAJOR.MINOR</code> or
+        <code>vMAJOR.MINOR.PATCH</code>. Tags are only created on <code>main</code>
+        after a successful release or hotfix.
+      </p>
+    </div>
+  </section>
+
+  <!-- CLI Reference: fully explained commands from the cheat sheets -->
+  <section id="cli-reference">
+    <h2>Git CLI Command Reference</h2>
+    <p>
+      This section collects the core commands from the GitLab and Atlassian cheat sheets and from
+      Josh N’s Git-Commands list, arranged by task. Each entry gives a short explanation so students
+      know when to use it. :contentReference[oaicite:6]{index=6}
+    </p>
+
+    <div class="panel">
+      <h3>Configuration</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>git config --global user.name "Your Name"</code></td>
+            <td>Sets the name that appears on your commits and tags for all repositories.</td>
+          </tr>
+          <tr>
+            <td><code>git config --global user.email "you@example.com"</code></td>
+            <td>Sets the email address recorded on your commits and tags.</td>
+          </tr>
+          <tr>
+            <td><code>git config --global color.ui auto</code></td>
+            <td>Enables colored output for easier readability.</td>
+          </tr>
+          <tr>
+            <td><code>git config --list</code></td>
+            <td>Shows the current configuration values Git is using.</td>
+          </tr>
+          <tr>
+            <td><code>git help &lt;command&gt;</code></td>
+            <td>Opens the detailed manual page for a command, such as <code>git help commit</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>Starting a Project</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>git init</code></td>
+            <td>Creates a new Git repository in the current directory.</td>
+          </tr>
+          <tr>
+            <td><code>git clone &lt;url&gt;</code></td>
+            <td>Downloads an existing repository (with full history) from a remote server.</td>
+          </tr>
+          <tr>
+            <td><code>git remote -v</code></td>
+            <td>Shows the configured remotes and their URLs.</td>
+          </tr>
+          <tr>
+            <td><code>git remote add origin &lt;url&gt;</code></td>
+            <td>Registers a remote named <code>origin</code> pointing at the given URL.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>Inspecting and Grouping Changes</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>git status</code></td>
+            <td>Shows staged, unstaged, and untracked files compared to the last commit.</td>
+          </tr>
+          <tr>
+            <td><code>git diff</code></td>
+            <td>Shows line-by-line differences between your working tree and the index or last commit.</td>
+          </tr>
+          <tr>
+            <td><code>git diff --staged</code></td>
+            <td>Shows differences between staged changes and the last commit.</td>
+          </tr>
+          <tr>
+            <td><code>git add file1 file2</code></td>
+            <td>Stages specific files for inclusion in the next commit.</td>
+          </tr>
+          <tr>
+            <td><code>git add -p</code></td>
+            <td>Interactively stages individual hunks of changes, useful for carefully crafted commits.</td>
+          </tr>
+          <tr>
+            <td><code>git commit -m "message"</code></td>
+            <td>Creates a new commit from staged changes with the given message.</td>
+          </tr>
+          <tr>
+            <td><code>git rm file</code></td>
+            <td>Removes a file from both the working directory and the index.</td>
+          </tr>
+          <tr>
+            <td><code>git mv old new</code></td>
+            <td>Renames or moves a file and stages the rename.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>Branching and Merging</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>git branch</code></td>
+            <td>Lists local branches and shows the current branch with an asterisk.</td>
+          </tr>
+          <tr>
+            <td><code>git branch feature/name</code></td>
+            <td>Creates a new branch pointer at the current commit.</td>
+          </tr>
+          <tr>
+            <td><code>git switch feature/name</code></td>
+            <td>Moves HEAD and the working directory to the named branch.</td>
+          </tr>
+          <tr>
+            <td><code>git merge --no-ff feature/name</code></td>
+            <td>Merges the feature branch into the current branch with a dedicated merge commit.</td>
+          </tr>
+          <tr>
+            <td><code>git branch -d feature/name</code></td>
+            <td>Deletes a local branch after it has been fully merged.</td>
+          </tr>
+          <tr>
+            <td><code>git rebase develop</code></td>
+            <td>Replays the current branch’s commits on top of <code>develop</code>; advanced, use with care.</td>
+          </tr>
+          <tr>
+            <td><code>git stash</code></td>
+            <td>Temporarily saves uncommitted changes and restores a clean working tree.</td>
+          </tr>
+          <tr>
+            <td><code>git stash pop</code></td>
+            <td>Restores the most recent stash and removes it from the stash list.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>Working with Remotes</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>git fetch</code></td>
+            <td>Downloads new commits and branches from the default remote but does not merge them.</td>
+          </tr>
+          <tr>
+            <td><code>git fetch --all</code></td>
+            <td>Fetches from all remotes, updating remote-tracking branches.</td>
+          </tr>
+          <tr>
+            <td><code>git pull</code></td>
+            <td>Fetches and then merges the remote tracking branch into the current branch.</td>
+          </tr>
+          <tr>
+            <td><code>git pull --rebase</code></td>
+            <td>Fetches and rebases your local commits on top of the remote branch.</td>
+          </tr>
+          <tr>
+            <td><code>git push</code></td>
+            <td>Uploads current local branch commits to its upstream remote.</td>
+          </tr>
+          <tr>
+            <td><code>git push -u origin feature/name</code></td>
+            <td>Pushes a new branch and sets its upstream to <code>origin/feature/name</code>.</td>
+          </tr>
+          <tr>
+            <td><code>git push origin --delete feature/name</code></td>
+            <td>Deletes a branch from the remote repository.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>Tags and Releases</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>git tag</code></td>
+            <td>Lists existing tags in the repository.</td>
+          </tr>
+          <tr>
+            <td><code>git tag -a v1.0.0 -m "Release v1.0.0"</code></td>
+            <td>Creates an annotated tag at the current commit.</td>
+          </tr>
+          <tr>
+            <td><code>git push origin v1.0.0</code></td>
+            <td>Pushes the given tag to the remote so others can see it.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>Undoing and History</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>git log</code></td>
+            <td>Displays the commit history of the current branch.</td>
+          </tr>
+          <tr>
+            <td><code>git log --oneline --graph --decorate --all</code></td>
+            <td>Shows an abbreviated, graphical view of all branches and tags.</td>
+          </tr>
+          <tr>
+            <td><code>git show &lt;hash&gt;</code></td>
+            <td>Displays details of a specific commit, including patch and metadata.</td>
+          </tr>
+          <tr>
+            <td><code>git reflog</code></td>
+            <td>Shows where HEAD and branch references have pointed in the past; vital for recovery.</td>
+          </tr>
+          <tr>
+            <td><code>git revert &lt;hash&gt;</code></td>
+            <td>Creates a new commit that undoes the changes introduced by the specified commit.</td>
+          </tr>
+          <tr>
+            <td><code>git reset --hard &lt;hash&gt;</code></td>
+            <td>Moves the current branch to the given commit and resets the working tree; destructive.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Resources -->
+  <section id="resources">
+    <h2>Resources and Handouts</h2>
+    <div class="panel">
+      <h3>Project Materials</h3>
+      <ul>
+        <li>Full GUI guide: <code>GitSrcCtrl_GUI.md</code> and corresponding PDF.</li>
+        <li>Original CLI-focused guide: <code>GitSrcCtrl.pdf</code> / <code>GitSrcCtrl.html</code>.</li>
+        <li>One-page summary handout: <code>handout.pdf</code> (branch roles and naming quick reference).</li>
+        <li>Slide deck for live training: <code>Powerpoint Git GUI Source Control.pptx</code>.</li>
+      </ul>
+      <p class="inline-note">
+        For the live site, you can expose these as download links or keep them internal for instructors.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>External Cheat Sheets</h3>
+      <ul>
+        <li>GitLab Git Cheat Sheet (configuration, starting a project, staging and committing, ignoring files).</li>
+        <li>Atlassian Git Cheat Sheet (basics, branches, remotes, rewriting history).</li>
+        <li>Josh N’s Git-Commands list (plain list of commonly used commands).</li>
+      </ul>
+      <p>
+        The commands from these references are folded into the CLI Reference section above, so
+        students do not have to jump between documents. :contentReference[oaicite:7]{index=7}
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Curated for students learning Git on Windows with Git Extensions and GitLab.  
+  Pair this page with a live demo and the printed handout for best effect.
+</footer>
+</body>
+</html>
